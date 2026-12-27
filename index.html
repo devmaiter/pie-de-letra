@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Pie de Letra</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@1,700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#10172a;--blue:#0b4fd6;--ok:#1fbf63;--bad:#d8262b;--line:#e6e8ee;--soft:#667085}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 Poppins,system-ui,sans-serif}
+button{font:inherit;cursor:pointer;color:inherit;border:0;background:none}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+header{display:flex;gap:28px;align-items:center;padding:14px max(18px,calc(50% - 500px));border-bottom:1px solid var(--line)}
+h1{font-size:23px;margin:0;margin-right:auto}
+h1 b{color:var(--blue)}
+header button{font-weight:600;padding:6px 0;border-bottom:3px solid transparent}
+header button[aria-current=true]{border-color:var(--blue)}
+main{max-width:1036px;margin:0 auto;padding:22px 18px 70px}
+h2{font-size:40px;margin:14px 0 4px;letter-spacing:-.01em}
+h3{font-size:22px;margin:34px 0 8px}
+.soft{color:var(--soft);font-size:14px}
+#modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:18px 0 26px}
+#modes button{text-align:left;padding:26px 22px 34px;border:2px solid var(--line)}
+#modes button[aria-checked=true]{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok)}
+#modes strong{display:block;font-size:22px;font-weight:600}
+#modes small{font-size:14px}
+.go{background:var(--blue);color:#fff;font-weight:600;padding:14px 22px;border-radius:8px}
+.alt{font-weight:600;padding:12px 18px;border:1px solid var(--line);border-radius:8px}
+kbd{font:600 12px Poppins,sans-serif;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:1px 7px;margin-right:8px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+#game{position:fixed;inset:0;height:100dvh;background:#f1f2f5;display:flex;flex-direction:column;z-index:2}
+#top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:8px 18px;background:#fff;border-bottom:1px solid var(--line);font-weight:600}
+#time{font:italic 700 36px/1 "Barlow Condensed",sans-serif}
+#top div:last-child{text-align:right}
+#top div:last-child button{margin-left:14px}
+#split{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:14px}
+.pane{background:#fff;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;overflow:auto}
+#cluebox{box-shadow:0 1px 4px #0001}
+#clue{font-size:clamp(19px,2.3vw,27px);margin:0;max-width:30ch}
+#topic{display:block;font-size:13px;font-weight:700;color:var(--blue);margin-bottom:8px}
+#es{color:var(--soft);min-height:24px;margin:14px 0 0}
+#speak{position:absolute;right:10px;bottom:10px;font-size:13px;border:1px solid var(--line);border-radius:6px;padding:4px 10px}
+#answer{border:2px solid var(--ink);cursor:text}
+#in{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:text}
+#typed{font-size:clamp(34px,5vw,58px);font-weight:600;overflow-wrap:anywhere;max-width:100%}
+#typed.ghost{color:#8a8f99}
+#boxes{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin-top:34px}
+#boxes i{width:13px;height:13px;border:2px solid var(--ink)}
+#boxes i.on{background:var(--ok);border-color:var(--ok)}
+#verdict{min-height:52px;margin-top:18px;font-weight:500}
+#answer.right{background:var(--ok);border-color:var(--ok);color:#fff}
+#answer.wrong{background:var(--bad);border-color:var(--bad);color:#fff}
+#answer.right #boxes,#answer.wrong #boxes{display:none}
+#answer.shake{animation:sh .25s}
+@keyframes sh{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+#keys{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;padding:0 14px 14px}
+#keys button{background:var(--blue);color:#fff;font-weight:600;border-radius:8px;padding:10px 16px}
+#end h2{text-align:center;font:italic 700 68px/1.1 "Barlow Condensed",sans-serif;margin:18px 0 26px}
+#cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:34px}
+#end-rows div{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding:10px 0}
+#end-rows strong{font:italic 700 30px "Barlow Condensed",sans-serif}
+#chips{display:flex;flex-wrap:wrap;gap:4px 20px;padding:10px 0;justify-content:flex-start!important}
+#chips .y::before{content:"✓ ";color:var(--ok);font-weight:700}
+#chips .n::before{content:"✗ ";color:var(--bad);font-weight:700}
+ul{padding:0;list-style:none}
+li{margin:10px 0}
+.row{display:flex;gap:12px;align-items:center;margin:8px 0}
+.row b{width:170px;flex:none;font-size:14px}
+.row span{height:14px;background:var(--blue);display:block}
+.row em{font-style:normal;font-size:14px;color:var(--soft);white-space:nowrap}
+#days{display:flex;gap:8px;align-items:flex-end;height:120px;margin-top:10px}
+#days div{flex:1;text-align:center;font-size:12px;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+#days span{display:block;background:var(--ink)}
+.nums{display:flex;flex-wrap:wrap;gap:6px 34px}
+.nums div{font-size:13px;color:var(--soft)}
+.nums strong{display:block;font:italic 700 44px "Barlow Condensed",sans-serif;color:var(--ink)}
+.link{color:var(--blue);font-weight:600;text-decoration:underline;margin-right:22px;padding:6px 0}
+@media (max-width:720px){#split{grid-template-columns:1fr;grid-template-rows:2fr 3fr;gap:8px;padding:8px}.pane{padding:12px}#boxes{margin-top:12px}#verdict{min-height:30px;margin-top:8px}#keys{padding:0 8px 8px}kbd{display:none}h2{font-size:30px}}
+</style>
+</head>
+<body>
+<header>
+<h1>Pie de <b>Letra</b></h1>
+<button id="n-home" aria-current="true">Jugar</button>
+<button id="n-week">Semana</button>
+</header>
+<main>
+<section id="home">
+<h2>Juego de hoy</h2>
+<p id="hello" class="soft"></p>
+<div id="modes" role="radiogroup" aria-label="Modo de juego">
+<button role="radio" data-m="daily" aria-checked="true"><strong>Reto del día</strong><small id="daily-sub">20 palabras · 4 minutos</small></button>
+<button role="radio" data-m="free" aria-checked="false"><strong>Ronda rápida</strong><small>90 segundos, y cada acierto suma 3</small></button>
+<button role="radio" data-m="weak" aria-checked="false"><strong>Mis falladas</strong><small>Solo lo que se te escapa</small></button>
+</div>
+<div class="actions">
+<span class="soft" style="margin-right:auto">Teclas: <kbd>← →</kbd>elegir · <kbd>enter</kbd>empezar · <kbd>esc</kbd>saltar · <kbd>tab</kbd>pista · <kbd>↓</kbd>otra letra</span>
+<button class="go" id="b-start"><kbd>enter</kbd>Empezar</button>
+</div>
+<p class="soft" id="sync">Tu avance se guarda en este navegador.</p>
+</section>
+
+<section id="game" hidden>
+<div id="top"><div><span id="score">0</span> pts · 🔥 <span id="combo">0</span></div><span id="time">0:00</span><div><button id="b-sound"></button><button id="b-quit">Salir</button></div></div>
+<div id="split">
+<div class="pane" id="cluebox">
+<p id="clue"><span id="topic"></span><span id="cluetext"></span></p>
+<p id="es"></p>
+<button id="speak">🔈 Speak</button>
+</div>
+<div class="pane" id="answer">
+<div id="typed"></div>
+<div id="boxes"></div>
+<div id="verdict" aria-live="polite"></div>
+<input id="in" type="text" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" aria-label="Escribe la palabra en inglés">
+</div>
+</div>
+<div id="keys">
+<button id="b-es"><kbd>tab</kbd>Pista</button>
+<button id="b-letter"><kbd>↓</kbd>Otra letra</button>
+<button id="b-skip"><kbd>esc</kbd>Saltar</button>
+</div>
+</section>
+
+<section id="end" hidden>
+<h2 id="end-title"></h2>
+<div id="cols">
+<div id="end-rows"></div>
+<div><h3 style="margin-top:0">Para repasar</h3><ul id="end-list"></ul></div>
+</div>
+<div class="actions">
+<button class="alt" id="b-back"><kbd>esc</kbd>Volver</button>
+<button class="alt" id="b-again">Repetir las falladas</button>
+<button class="go" id="b-more"><kbd>enter</kbd>Jugar otra vez</button>
+</div>
+</section>
+
+<section id="week" hidden>
+<h2>Últimos 7 días</h2>
+<div class="nums" id="w-nums"></div>
+<div id="days"></div>
+<h3>Lo que dicen tus datos</h3>
+<ul id="w-read"></ul>
+<h3>Acierto por tema</h3>
+<div id="w-topics"></div>
+<h3>Palabras que más se te escapan</h3>
+<ul id="w-hard"></ul>
+<button class="link" id="b-copy">Copiar resumen</button>
+<span class="soft" id="copied"></span>
+<h3>Pasar tu avance a otro equipo</h3>
+<p class="soft">Guarda el respaldo aquí y cárgalo allá.</p>
+<button class="link" id="b-export">Guardar respaldo</button>
+<button class="link" id="b-import">Cargar respaldo</button>
+<input type="file" id="file" accept=".json,application/json" hidden>
+</section>
+</main>
+
+<script>
+// tema: [nombre, peso según lo flojo que está]
+const TOPICS={past:["Past & participles",3],conn:["Connectors",2.6],ask:["Questions",2.3],fam:["Family & people",2.3],pron:["Pronouns & relatives",2.4],verb:["Everyday verbs",1.5],adj:["Adjectives",1.6],work:["Work & objects",1.2],tech:["Tech & remote work",1.8]};
+// palabra ; pista en inglés ; español ; nivel (2=A2, 3=B1)
+const RAW={
+past:`went;Past of "go": Yesterday I ___ to the venue.;fui;2
+gone;Participle of "go": She has ___ home.;ido;3
+saw;Past of "see": I ___ that band last year.;vi;2
+seen;Participle of "see": Have you ___ my cable?;visto;3
+ate;Past of "eat": We ___ before the show.;comimos;2
+eaten;Participle of "eat": I have not ___ yet.;comido;3
+took;Past of "take": He ___ the bus.;tomó;2
+taken;Participle of "take": Someone has ___ my seat.;tomado;3
+made;Past of "make": They ___ a mistake.;hicieron;2
+done;Participle of "do": Have you ___ your homework?;hecho;3
+bought;Past of "buy": I ___ new strings.;compré;2
+brought;Past of "bring": She ___ her own microphone.;trajo;3
+thought;Past of "think": I ___ it was Monday.;pensé;3
+taught;Past of "teach": My father ___ me to drive.;enseñó;3
+caught;Past of "catch": We ___ the last bus.;alcanzamos;3
+written;Participle of "write": He has ___ three songs.;escrito;3
+spoken;Participle of "speak": I have ___ to the manager.;hablado;3
+broken;Participle of "break": The amp is ___.;dañado / roto;2
+chosen;Participle of "choose": They have ___ a new drummer.;elegido;3
+given;Participle of "give": She has ___ me good advice.;dado;3
+driven;Participle of "drive": I have never ___ a truck.;manejado;3
+known;Participle of "know": I have ___ him for years.;conocido;3
+flew;Past of "fly": We ___ to Medellín.;volamos;2
+slept;Past of "sleep": I ___ only four hours.;dormí;2
+left;Past of "leave": The truck ___ at six.;salió;2
+felt;Past of "feel": I ___ tired after the load-out.;me sentí;2
+kept;Past of "keep": He ___ the receipt.;guardó;3
+paid;Past of "pay": They ___ me on Friday.;pagaron;2
+lost;Past of "lose": I ___ my keys.;perdí;2
+won;Past of "win": Our team ___ the match.;ganó;2
+ever;Have you ___ been to Spain?;alguna vez;3
+never;I have ___ tried sushi. (not one time);nunca;2
+already;No need to call her, I have ___ done it.;ya;3
+yet;The band has not arrived ___.;todavía;3
+since;I have lived here ___ 2020.;desde;3
+for;We have waited ___ two hours.;durante;2`,
+conn:`because;It gives the reason: I stayed home ___ it was raining.;porque;2
+although;Contrast: ___ he was tired, he kept working.;aunque;3
+however;Contrast, after a full stop: It is cheap. ___, it is slow.;sin embargo;3
+therefore;Result, formal: The road is closed. ___, we will be late.;por lo tanto;3
+unless;"If not": We will play outside ___ it rains.;a menos que;3
+while;Two actions at the same time: She sang ___ he played.;mientras;2
+until;Up to that moment: Wait here ___ I come back.;hasta que;2
+besides;Adding one more reason: I can't go. ___, I don't want to.;además;3
+instead;In place of that: We did not drive. We walked ___.;en cambio;3
+also;Another word for "too", before the main verb.;también;2
+then;What comes next: First unload, ___ connect.;luego;2
+finally;The last step, or after a long wait.;finalmente;2
+so;Result, informal: I was hungry, ___ I cooked.;así que;2
+but;The most common word for contrast.;pero;2
+if;Condition: Call me ___ you need help.;si (condición);2
+whether;Two options: I don't know ___ to stay or leave.;si... o no;3
+despite;Contrast before a noun: ___ the rain, the show went on.;a pesar de;3
+during;In the time of something: No phones ___ the show.;durante;2
+otherwise;"If you don't": Hurry up, ___ we'll miss the flight.;de lo contrario;3
+meanwhile;At the same time, in another place.;mientras tanto;3
+anyway;"It does not matter, I will do it": It was late, but we went ___.;de todos modos;3
+both;The two of them together: ___ guitars are new.;ambos;2
+either;One or the other: You can have ___ tea or coffee.;o... o;3
+neither;Not one and not the other: ___ option works.;ninguno de los dos;3
+once;"As soon as": ___ you finish, send it to me.;una vez que;3`,
+ask:`what;___ is your name?;qué / cuál;2
+where;Question about a place.;dónde;2
+when;Question about time or date.;cuándo;2
+why;Question about the reason.;por qué;2
+who;Question about a person.;quién;2
+whose;Question about the owner: ___ jacket is this?;de quién;3
+which;Choosing from a few options: ___ one do you want?;cuál;2
+how;Question about the way: ___ do you say this?;cómo;2
+often;How ___ do you practice? Twice a week.;con qué frecuencia;2
+many;How ___ cables do we need? (countable);cuántos;2
+much;How ___ is this? (price);cuánto;2
+long;How ___ does the trip take? Two hours.;cuánto tiempo;2
+far;How ___ is the airport? Ten kilometers.;qué tan lejos;2
+did;Past helper: Where ___ you sleep last night?;auxiliar del pasado;2
+does;Present helper for he, she, it.;auxiliar de él/ella;2
+would;Polite offer: ___ you like some water?;te gustaría;2
+could;Polite request: ___ you repeat that, please?;podrías;2
+should;Asking for advice: What ___ I do?;debería;2
+mean;What does this word ___?;significar;2
+spell;How do you ___ your last name?;deletrear;2
+borrow;Can I ___ your charger? (you take it for a while);tomar prestado;3
+lend;Can you ___ me your charger? (you give it for a while);prestar;3`,
+fam:`aunt;Your mother's sister.;tía;2
+uncle;Your father's brother.;tío;2
+cousin;The child of your aunt.;primo;2
+nephew;The son of your brother.;sobrino;2
+niece;The daughter of your sister.;sobrina;2
+grandmother;The mother of your father.;abuela;2
+husband;A married man, for his partner.;esposo;2
+wife;A married woman, for her partner.;esposa;2
+daughter;A female child, for her parents.;hija;2
+son;A male child, for his parents.;hijo;2
+sibling;A brother or a sister.;hermano o hermana;3
+relative;Any person in your family.;pariente;3
+neighbor|neighbour;A person who lives next to you.;vecino;2
+roommate;A person who shares your apartment.;compañero de apartamento;3
+coworker|colleague;A person who works with you.;compañero de trabajo;2
+boss;The person who tells you what to do at work.;jefe;2
+stranger;A person you do not know.;desconocido;3
+guest;A person you invite to your home.;invitado;2
+widow;A woman whose partner died.;viuda;3
+bride;A woman on her wedding day.;novia (boda);3`,
+pron:`them;I know the musicians. I work with ___.;ellos (objeto);2
+their;The house of Ana and Luis is ___ house.;su (de ellos);2
+theirs;This gear is not ours, it is ___.;suyo (de ellos);3
+hers;That bag belongs to her. It is ___.;suyo (de ella);3
+mine;This is my pick. This pick is ___.;mío;2
+ours;We paid for it, so it is ___.;nuestro;3
+yours;Is this phone ___? (belonging to you);tuyo;2
+myself;Nobody helped me. I did it by ___.;yo mismo;3
+himself;He taught ___ to play bass.;él mismo;3
+themselves;The kids can dress ___.;ellos mismos;3
+someone;An unknown person: ___ is at the door.;alguien;2
+nobody;Not a single person.;nadie;2
+anything;Do you need ___ else?;algo (en pregunta);2
+nothing;Zero things: There is ___ in the box.;nada;2
+everyone;All the people.;todos;2
+everywhere;In all places.;en todas partes;3
+whom;Formal "who" after a preposition: To ___ it may concern.;a quien;3
+that;The word for people or things: The song ___ I like.;que (relativo);2
+another;One more, or a different one.;otro;2
+each;Every one, one by one: ___ box has a label.;cada;2
+few;A small number of countable things: a ___ days.;unos pocos;2
+little;A small amount you cannot count: a ___ water.;un poco;2`,
+verb:`arrive;To get to a place.;llegar;2
+leave;To go away from a place.;irse / salir;2
+carry;To move something in your hands or arms.;cargar;2
+plug;To connect a cable to electricity.;enchufar;3
+pack;To put things in a bag before a trip.;empacar;2
+unload;To take equipment out of a truck.;descargar (camión);3
+rehearse;To practice before a show.;ensayar;3
+tune;To adjust the strings of a guitar.;afinar;3
+borrow;To take something and give it back later.;tomar prestado;3
+return;To give something back, or to come back.;devolver / volver;2
+improve;To get better at something.;mejorar;2
+avoid;To stay away from something bad.;evitar;3
+allow;To let someone do something.;permitir;3
+decide;To choose after thinking.;decidir;2
+explain;To make something clear to another person.;explicar;2
+forget;To not remember.;olvidar;2
+remember;To keep something in your mind.;recordar (yo mismo);2
+remind;To help another person not forget.;recordarle a alguien;3
+realize|realise;To suddenly understand.;darse cuenta;3
+succeed;To achieve what you wanted.;tener éxito;3
+spend;To use money or time.;gastar / pasar tiempo;2
+save;To keep money, or to store a file.;ahorrar / guardar;2
+waste;To use something badly.;desperdiciar;3
+attend;To be present at a class or meeting.;asistir;3
+apply;To ask for a job with your documents.;postularse;3
+hire;To give someone a job.;contratar;3
+quit;To stop a job by your own decision.;renunciar;3
+manage;To control a team or a project.;administrar;3
+fix;To repair something.;arreglar;2
+check;To look and be sure it is correct.;revisar;2
+grow;To become bigger.;crecer;2
+travel;To go to other cities or countries.;viajar;2`,
+adj:`cheap;Low price.;barato;2
+expensive;High price.;caro;2
+loud;Very strong sound.;duro (volumen);2
+quiet;With little noise.;silencioso;2
+heavy;Difficult to lift.;pesado;2
+light;Easy to lift.;liviano;2
+busy;With a lot to do.;ocupado;2
+tired;Needing to rest.;cansado;2
+early;Before the expected time.;temprano;2
+late;After the expected time.;tarde;2
+reliable;You can trust it to work every time.;confiable;3
+available;Free to use or free to meet.;disponible;3
+skilled;Very good at a job after practice.;hábil;3
+worse;Comparative of "bad".;peor;2
+better;Comparative of "good".;mejor;2
+farther|further;Comparative of "far".;más lejos;3
+safe;Without danger.;seguro (sin peligro);2
+sure;Certain, with no doubt.;seguro (convencido);2
+empty;With nothing inside.;vacío;2
+full;With no more space.;lleno;2
+narrow;Not wide.;angosto;3
+sharp;A little too high in pitch, or good for cutting.;afilado / alto de tono;3`,
+work:`schedule;A plan with dates and hours.;horario / cronograma;3
+meeting;People talking about work at a set time.;reunión;2
+deadline;The last date to deliver a job.;fecha límite;3
+invoice;A document that asks a client to pay.;factura (de cobro);3
+salary;Money you receive every month for a job.;sueldo;2
+budget;The money planned for a project.;presupuesto;3
+contract;A signed agreement.;contrato;3
+client;A person who pays for your service.;cliente;2
+resume;A document with your experience, to get a job.;hoja de vida;3
+interview;Questions and answers to get a job.;entrevista;2
+stage;The place where the band plays.;tarima;2
+gear;All the equipment for a job.;equipo (aparatos);3
+wrench;A tool to turn nuts and bolts.;llave (herramienta);3
+scissors;Tool with two blades to cut paper.;tijeras;2
+drawer;A box that slides out of a desk.;cajón;2
+shelf;A flat board on the wall for books.;repisa;2
+printer;Machine that puts a file on paper.;impresora;2
+receipt;Paper that proves you paid.;recibo;3
+quote;The price you offer a client before the job.;cotización;3
+feedback;Comments to help you improve.;retroalimentación;3`,
+tech:`password;Secret word to enter an account.;contraseña;2
+browser;Program to visit websites.;navegador;2
+keyboard;You type on it.;teclado;2
+screen;Where you see the image.;pantalla;2
+folder;It holds files.;carpeta;2
+update;A newer version of a program, or to install it.;actualizar;2
+download;To bring a file from the internet to your device.;descargar;2
+upload;To send a file from your device to the internet.;subir;2
+bug;A mistake in a program.;error de programa;3
+issue;A problem or task reported in a project.;problema reportado;3
+feature;A new thing the program can do.;funcionalidad;3
+release;A new version that users can get.;lanzamiento;3
+deploy;To put an application on a server for users.;desplegar;3
+branch;A separate line of work in Git.;rama;3
+review;To read someone's code and comment on it.;revisar código;3
+merge;To join two lines of code.;unir;3
+request;A message a client sends to a server to ask for something.;petición;3
+response;The answer a server sends back.;respuesta;3
+database;Organized place where an app keeps data.;base de datos;3
+network;Computers connected to each other.;red;2
+remote;Working from a place that is not the office.;remoto;3
+requirement;Something the client says the software must do.;requisito;3
+goal;What you want to achieve.;meta;2
+support;To help users with problems.;dar soporte;3`};
+const BANK=new Map();
+for(const t in RAW)for(const line of RAW[t].split("\n")){
+  const [w,clue,es,lv]=line.split(";");
+  const alts=w.split("|");
+  if(!BANK.has(alts[0]))BANK.set(alts[0],{w:alts[0],alts,clue,es,lv:+lv,t});
+}
+
+const $=id=>document.getElementById(id);
+const DAY=864e5, GAP=[0,1,3,7,14,30];
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const ago=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-n);return ymd(d)};
+const today=()=>ago(0);
+const pct=(a,b)=>b?Math.round(100*a/b):0;
+let words={}, days={};
+
+function localLoad(){try{const s=JSON.parse(localStorage.getItem("piedeletra"));if(s){words=s.words||{};days=s.days||{}}}catch(e){}}
+function localSave(){try{localStorage.setItem("piedeletra",JSON.stringify({words,days}))}catch(e){}}
+const total=d=>d?d.ok+d.fail:0;
+
+// suma el respaldo de otro equipo sin borrar lo de este
+function merge(data){
+  for(const k in data.words||{})if(!words[k]||data.words[k].v>words[k].v)words[k]=data.words[k];
+  for(const k in data.days||{})if(total(data.days[k])>total(days[k]))days[k]=data.days[k];
+  localSave();
+}
+function record(q,ok,helped){
+  const k=today();
+  const d=days[k]||(days[k]={ok:0,fail:0,help:0,daily:false,topics:{},missed:{}});
+  const s=words[q.w]||(words[q.w]={v:0,f:0,box:0,due:k});
+  s.v++;
+  const tp=d.topics[q.t]||(d.topics[q.t]=[0,0]);tp[1]++;
+  if(ok){
+    d.ok++;tp[0]++;
+    if(helped)d.help++; else s.box=Math.min(5,s.box+1);
+  }else{d.fail++;s.f++;s.box=0;d.missed[q.w]=(d.missed[q.w]||0)+1}
+  s.due=ago(-GAP[s.box]);
+  localSave();
+}
+
+// Elegir palabras: primero las que toca repasar, luego nuevas cargadas hacia lo flojo
+function accuracy(n){let ok=0,all=0;for(let i=0;i<n;i++){const d=days[ago(i)];if(d){ok+=d.ok;all+=total(d)}}return all>=20?ok/all:null}
+function weighted(list,n){
+  const a=accuracy(5);
+  return list.map(q=>{
+    let w=TOPICS[q.t][1];
+    if(a!==null&&a>.8&&q.lv===3)w*=2;
+    if((a===null||a<.55)&&q.lv===2)w*=2;
+    return [Math.pow(Math.random(),1/w),q];
+  }).sort((x,y)=>y[0]-x[0]).slice(0,n).map(x=>x[1]);
+}
+const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+function pick(n){
+  const k=today(), all=[...BANK.values()];
+  const due=all.filter(q=>words[q.w]&&words[q.w].due<=k).sort((a,b)=>words[a.w].box-words[b.w].box).slice(0,Math.ceil(n*.6));
+  let fresh=weighted(all.filter(q=>!words[q.w]),n-due.length);
+  let out=due.concat(fresh);
+  if(out.length<n)out=out.concat(shuffle(all.filter(q=>!out.includes(q))).slice(0,n-out.length));
+  return shuffle(out);
+}
+const weakList=()=>[...BANK.values()].filter(q=>words[q.w]&&words[q.w].f&&words[q.w].box<3).sort((a,b)=>words[b.w].f-words[a.w].f).slice(0,20);
+
+const VIEWS=["home","game","end","week"];
+function show(id){for(const s of VIEWS)$(s).hidden=s!==id;document.body.style.overflow=id==="game"?"hidden":"";$("n-home").setAttribute("aria-current",id!=="week");$("n-week").setAttribute("aria-current",id==="week")}
+function streak(){let n=0,i=total(days[today()])?0:1;while(total(days[ago(i)])){n++;i++}return n}
+function renderHome(){
+  const s=streak(), due=Object.entries(words).filter(([w,x])=>BANK.has(w)&&x.due<=today()).length;
+  const mast=Object.values(words).filter(x=>x.box>=3).length;
+  $("hello").textContent=`Racha: ${s} ${s===1?"día":"días"} · Dominadas: ${mast} de ${BANK.size} · Por repasar hoy: ${due}`;
+  $("daily-sub").textContent=days[today()]?.daily?"Hecho hoy. Puedes repetirlo.":"20 palabras · 4 minutos";
+}
+
+const MODES=["daily","free","weak"], TITLE={daily:"RETO DEL DÍA",free:"BUEN JUEGO",weak:"REPASO"};
+let mode="daily";
+function choose(m){mode=m;for(const b of $("modes").children)b.setAttribute("aria-checked",b.dataset.m===m)}
+
+let sound=true;try{sound=localStorage.getItem("piedeletra-sound")!=="off"}catch(e){}
+function soundLabel(){$("b-sound").textContent=sound?"🔊":"🔇";$("b-sound").title=sound?"Quitar sonido":"Poner sonido"}
+function say(text){if(!sound)return;try{const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+
+let G=null, timer=null;
+const playing=()=>!$("game").hidden;
+function start(m,list){
+  list=list||(m==="daily"?pick(20):m==="free"?pick(30):weakList());
+  if(!list.length){$("sync").textContent="Todavía no tienes palabras falladas. Juega el reto primero.";return}
+  G={mode:m,queue:list.slice(),ok:0,fail:0,score:0,combo:0,best:0,log:[],missed:[],spent:0,left:m==="free"?90:m==="daily"?240:list.length*15,paused:false};
+  show("game");tick(0);next();
+  clearInterval(timer);timer=setInterval(()=>{if(!G.paused){G.spent+=.25;tick(.25)}},250);
+}
+const mmss=t=>`${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`;
+function tick(s){
+  G.left-=s;$("time").textContent=mmss(Math.max(0,Math.ceil(G.left)));
+  $("score").textContent=G.score;$("combo").textContent=G.combo;
+  if(G.left<=0)finish();
+}
+// lo escrito, los cuadritos verdes y las letras regaladas
+function paint(){
+  const w=G.q.w, v=$("in").value;
+  $("typed").className=v?"":"ghost";
+  $("typed").textContent=v||"Starts with "+G.q.w.slice(0,G.shown).toUpperCase();
+  let good=0;while(good<v.length&&v[good].toLowerCase()===w[good])good++;
+  [...$("boxes").children].forEach((b,i)=>b.className=i<Math.max(good,G.shown>1?G.shown:0)?"on":"");
+}
+function next(){
+  if(!G||!playing())return;
+  clearTimeout(G.wait);
+  if(G.mode==="free"&&!G.queue.length)G.queue=pick(30);
+  G.q=G.queue.shift();
+  if(!G.q){finish();return}
+  G.shown=1;G.es=false;G.locked=false;G.paused=false;
+  $("topic").textContent=TOPICS[G.q.t][0]+(G.q.lv===3?" · B1":" · A2");
+  $("cluetext").textContent=G.q.clue;$("es").textContent="";
+  $("boxes").textContent="";for(let i=0;i<G.q.w.length;i++)$("boxes").appendChild(document.createElement("i"));
+  $("answer").className="pane";$("verdict").textContent="";
+  $("in").value="";$("in").readOnly=false;$("in").focus();paint();
+}
+function answer(ok){
+  if(!G||G.locked)return;G.locked=true;
+  const q=G.q, helped=G.es||G.shown>1;
+  record(q,ok,helped);say(q.w);
+  $("in").readOnly=true;$("typed").className="";$("typed").textContent=q.w;
+  $("answer").className="pane "+(ok?"right":"wrong");
+  $("verdict").textContent=(ok?"Correct · ":"Skipped · ")+q.es;
+  G.log.push([q.w,ok]);
+  if(ok){G.ok++;G.combo++;G.best=Math.max(G.best,G.combo);G.score+=helped?5:10;if(G.mode==="free")G.left+=3}
+  else{G.fail++;G.combo=0;G.missed.push(q)}
+  G.paused=true;tick(0);
+  G.wait=setTimeout(next,ok?800:2500);
+}
+function row(label,value){const d=document.createElement("div"),s=document.createElement("strong");s.textContent=value;d.append(label,s);$("end-rows").appendChild(d)}
+function li(parent,text){const e=document.createElement("li");e.textContent=text;parent.appendChild(e)}
+function finish(){
+  if(!G)return;
+  clearInterval(timer);clearTimeout(G.wait);
+  if(G.mode==="daily"&&G.ok+G.fail>0&&(G.left<=0||!G.q)){const d=days[today()];if(d){d.daily=true;localSave()}}
+  show("end");
+  $("end-title").textContent=TITLE[G.mode];
+  $("end-rows").textContent="";
+  row("Total answers",G.ok+G.fail);
+  const chips=document.createElement("div");chips.id="chips";
+  for(const [w,ok] of G.log){const s=document.createElement("span");s.className=ok?"y":"n";s.textContent=w;chips.appendChild(s)}
+  $("end-rows").appendChild(chips);
+  row("Correct answers",G.ok);row("Longest streak",G.best);row("Points",G.score);row("Total time",mmss(Math.round(G.spent)));
+  $("end-list").textContent="";
+  for(const q of G.missed)li($("end-list"),`${q.w} — ${q.es}. ${q.clue}`);
+  if(!G.missed.length)li($("end-list"),"Nada: no fallaste ninguna.");
+  $("b-again").hidden=!G.missed.length;
+  renderHome();
+}
+
+function span(from){
+  const r={days:0,ok:0,fail:0,help:0,topics:{},missed:{}};
+  for(let i=from;i<from+7;i++){
+    const d=days[ago(i)];if(!total(d))continue;
+    r.days++;r.ok+=d.ok;r.fail+=d.fail;r.help+=d.help;
+    for(const t in d.topics){const a=r.topics[t]||(r.topics[t]=[0,0]);a[0]+=d.topics[t][0];a[1]+=d.topics[t][1]}
+    for(const w in d.missed)r.missed[w]=(r.missed[w]||0)+d.missed[w];
+  }
+  r.all=r.ok+r.fail;return r;
+}
+function nums(el,list){el.textContent="";for(const [v,label] of list){const d=document.createElement("div"),s=document.createElement("strong");s.textContent=v;d.append(s,label);el.appendChild(d)}}
+let summary="";
+function renderWeek(){
+  const now=span(0), before=span(7);
+  const mast=Object.values(words).filter(x=>x.box>=3).length, seen=Object.keys(words).length;
+  nums($("w-nums"),[[now.days+"/7","días"],[now.all,"respuestas"],[pct(now.ok,now.all)+"%","acierto"],[mast,"dominadas"],[seen,"vistas"]]);
+  const max=Math.max(1,...Array.from({length:7},(_,i)=>total(days[ago(i)])));
+  $("days").textContent="";
+  for(let i=6;i>=0;i--){
+    const n=total(days[ago(i)]),c=document.createElement("div"),b=document.createElement("span");
+    b.style.height=75*n/max+"%";
+    c.append(String(n),b,new Date(ago(i)+"T12:00").toLocaleDateString("es-CO",{weekday:"short"}));
+    $("days").appendChild(c);
+  }
+  const tops=Object.entries(now.topics).filter(([t])=>TOPICS[t]).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]);
+  const read=[];
+  if(!now.all)read.push("Aún no hay datos. Haz el reto de hoy y vuelve.");
+  else{
+    if(before.all>=20&&now.all>=20){
+      const diff=pct(now.ok,now.all)-pct(before.ok,before.all);
+      read.push(diff>=5?`Vas subiendo: ${diff} puntos más de acierto que la semana anterior.`:diff<=-5?`Bajaste ${-diff} puntos. Puede ser por palabras nuevas; repasa las falladas antes de la ronda rápida.`:"Acierto casi igual que la semana anterior. Si las dominadas tampoco suben, estás estancado: repasa falladas 3 días seguidos.");
+    }else read.push("Todavía no hay dos semanas para comparar.");
+    const solid=tops.filter(([,v])=>v[1]>=5), weak=solid.find(([,v])=>v[0]/v[1]<.8), best=solid.at(-1);
+    if(weak)read.push(`Tu punto más flojo: ${TOPICS[weak[0]][0]} (${pct(...weak[1])}%). Haz una frase en voz alta con cada palabra que falles de ese tema.`);
+    if(best&&best!==weak&&pct(...best[1])>=70)read.push(`Tu fuerte: ${TOPICS[best[0]][0]} (${pct(...best[1])}%).`);
+    if(now.help>now.ok*.3)read.push("Usas ayuda en más de 3 de cada 10 aciertos. Antes de pedirla, piénsalo 5 segundos.");
+    if(now.days<5)read.push(`Practicaste ${now.days} de 7 días. Meta: 5. Pesa más la constancia que una sesión larga.`);
+  }
+  $("w-read").textContent="";read.forEach(t=>li($("w-read"),t));
+  $("w-topics").textContent="";
+  if(!tops.length)$("w-topics").textContent="Sin datos todavía.";
+  for(const [t,v] of tops){
+    const r=document.createElement("div"),n=document.createElement("b"),b=document.createElement("span"),m=document.createElement("em");
+    r.className="row";n.textContent=TOPICS[t][0];b.style.width=pct(...v)*.45+"%";m.textContent=`${pct(...v)}% de ${v[1]}`;
+    r.append(n,b,m);$("w-topics").appendChild(r);
+  }
+  const hard=Object.entries(now.missed).filter(([w])=>BANK.has(w)).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  $("w-hard").textContent="";
+  for(const [w,n] of hard)li($("w-hard"),`${w} — ${BANK.get(w).es} (${n} ${n===1?"vez":"veces"})`);
+  if(!hard.length)li($("w-hard"),"Ninguna por ahora.");
+  summary=[`Pie de Letra, semana hasta ${today()}`,`Días: ${now.days}/7 · Respuestas: ${now.all} · Acierto: ${pct(now.ok,now.all)}% · Dominadas: ${mast}`,...read,"Falladas: "+hard.map(x=>x[0]).join(", ")].join("\n");
+}
+
+const hint=()=>{if(!G||G.locked)return;G.es=true;$("es").textContent="En español: "+G.q.es;$("in").focus()};
+const letter=()=>{if(!G||G.locked)return;if(G.shown<G.q.w.length-1){G.shown++;$("in").value="";paint()}$("in").focus()};
+const skip=()=>answer(false);
+const home=()=>{show("home");renderHome()};
+
+$("in").addEventListener("input",()=>{if(G.locked)return;paint();if(G.q.alts.includes($("in").value.trim().toLowerCase()))answer(true)});
+document.addEventListener("keydown",e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=e.key;
+  if(playing()){
+    if(k==="Escape"){e.preventDefault();G.locked?next():skip()}
+    else if(k==="Tab"){e.preventDefault();hint()}
+    else if(k==="ArrowDown"){e.preventDefault();letter()}
+    else if(k==="Enter"){
+      e.preventDefault();
+      if(G.locked)next();
+      else if($("in").value){$("answer").classList.remove("shake");void $("answer").offsetWidth;$("answer").classList.add("shake")}
+    }else if(k.length===1&&document.activeElement!==$("in"))$("in").focus();
+  }else if(!$("home").hidden){
+    const step=k==="ArrowRight"||k==="ArrowDown"?1:k==="ArrowLeft"||k==="ArrowUp"?-1:0;
+    if(step){e.preventDefault();choose(MODES[(MODES.indexOf(mode)+step+3)%3])}
+    else if(k==="Enter"&&!e.target.closest("header")){e.preventDefault();start(e.target.dataset?.m||mode)}
+  }else if(!$("end").hidden){
+    if(k==="Enter"&&!e.target.closest("button")){e.preventDefault();start(G.mode)}
+    else if(k==="Escape"){e.preventDefault();home()}
+  }
+});
+for(const b of $("modes").children){b.onclick=()=>choose(b.dataset.m);b.ondblclick=()=>start(b.dataset.m)}
+$("b-start").onclick=()=>start(mode);
+// los botones del juego no le quitan el teclado al celular
+for(const id of ["b-es","b-letter","b-skip","speak"])$(id).onpointerdown=e=>e.preventDefault();
+$("b-es").onclick=hint;
+$("b-letter").onclick=letter;
+$("b-skip").onclick=()=>G.locked?next():skip();
+$("speak").onclick=()=>{const s=sound;sound=true;say(G.q.clue.replace(/___/g,"blank"));sound=s;$("in").focus()};
+$("b-sound").onclick=()=>{sound=!sound;try{localStorage.setItem("piedeletra-sound",sound?"on":"off")}catch(e){}soundLabel();$("in").focus()};
+$("b-quit").onclick=finish;
+$("b-more").onclick=()=>start(G.mode);
+$("b-again").onclick=()=>start("weak",G.missed);
+$("b-back").onclick=home;
+$("n-home").onclick=home;
+$("n-week").onclick=()=>{renderWeek();show("week")};
+$("b-copy").onclick=()=>navigator.clipboard.writeText(summary).then(()=>$("copied").textContent="Copiado.",()=>$("copied").textContent="No se pudo copiar.");
+document.addEventListener("visibilitychange",()=>{if(G&&playing()&&!G.locked)G.paused=document.hidden});
+$("b-export").onclick=()=>{
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({words,days})],{type:"application/json"}));
+  a.download="pie-de-letra-"+today()+".json";a.click();URL.revokeObjectURL(a.href);
+};
+$("b-import").onclick=()=>$("file").click();
+$("file").onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{const data=JSON.parse(await f.text());if(!data.words||!data.days)throw 0;merge(data);renderHome();renderWeek();$("copied").textContent="Respaldo cargado."}
+  catch(err){$("copied").textContent="Ese archivo no es un respaldo de Pie de Letra."}
+  e.target.value="";
+};
+soundLabel();localLoad();renderHome();
+</script>
+</body>
+</html>
